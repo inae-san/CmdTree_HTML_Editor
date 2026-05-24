@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tree View Editor</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace" aria-label="Tree editor">
+        <header class="topbar">
+          <div>
+            <h1>Tree View Editor</h1>
+            <p>テキストボックスで構成を作り、Command Prompt の tree 風テキストに変換します。</p>
+          </div>
+          <button id="copyTree" class="primary-button" type="button">コピー</button>
+        </header>
+
+        <div class="panes">
+          <section class="editor-pane" aria-labelledby="editorTitle">
+            <div class="pane-head">
+              <div class="editor-head-row">
+                <h2 id="editorTitle">編集</h2>
+                <details class="operation-guide">
+                  <summary title="ショートカット一覧を表示" aria-label="操作ガイドを開く">操作ガイド</summary>
+                  <div class="guide-panel">
+                    <div>Enter：同階層に追加</div>
+                    <div>Ctrl/Cmd + Enter：子を追加</div>
+                    <div>Tab：階層を下げる</div>
+                    <div>Shift + Tab：階層を上げる</div>
+                    <div>Ctrl/Cmd + ↑：上へ移動</div>
+                    <div>Ctrl/Cmd + ↓：下へ移動</div>
+                    <div>Ctrl/Cmd + Backspace：削除</div>
+                  </div>
+                </details>
+              </div>
+
+              <div class="editor-controls">
+                <div class="template-tools" aria-label="テンプレート操作">
+                  <label class="template-label" for="templateSelect">テンプレート:</label>
+                  <select id="templateSelect" class="template-select" aria-label="テンプレートを選択">
+                    <option value="empty">空のツリー</option>
+                    <option value="web-basic">Web 基本</option>
+                    <option value="web-assets">Web / assets あり</option>
+                    <option value="python-small">Python 小規模</option>
+                    <option value="docs">ドキュメント構成</option>
+                  </select>
+                  <button id="applyTemplate" class="secondary-button compact" type="button" aria-label="選択したテンプレートを適用">適用</button>
+                </div>
+
+                <div class="toolbar" aria-label="選択行の操作">
+                  <div class="tool-group" aria-label="追加">
+                    <button id="addChild" class="tool-button labeled" type="button" title="子を追加 / Ctrl+Enter" aria-label="子を追加 / Ctrl+Enter" data-tooltip="子を追加 / Ctrl+Enter">
+                      <span class="button-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                          <path d="M6 5.5h7v5H6z"></path>
+                          <path d="M9 10.5v4h4"></path>
+                          <path d="M16 12.5v6"></path>
+                          <path d="M13 15.5h6"></path>
+                        </svg>
+                      </span>
+                      <span class="button-label">子を追加</span>
+                    </button>
+                    <button id="addSibling" class="tool-button labeled" type="button" title="同階層に追加 / Enter" aria-label="同階層に追加 / Enter" data-tooltip="同階層に追加 / Enter">
+                      <span class="button-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                          <path d="M7 7h10v10H7z"></path>
+                          <path d="M12 9.5v5"></path>
+                          <path d="M9.5 12h5"></path>
+                        </svg>
+                      </span>
+                      <span class="button-label">同階層</span>
+                    </button>
+                    <button id="addRoot" class="tool-button labeled" type="button" title="下に追加" aria-label="下に追加" data-tooltip="下に追加">
+                      <span class="button-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                          <path d="M5 7h9"></path>
+                          <path d="M5 12h9"></path>
+                          <path d="M5 17h7"></path>
+                          <path d="M18 12.5v6"></path>
+                          <path d="M15 15.5h6"></path>
+                        </svg>
+                      </span>
+                      <span class="button-label">下に追加</span>
+                    </button>
+                  </div>
+                  <div class="tool-group" aria-label="移動">
+                    <button id="moveUp" class="tool-button" type="button" title="上へ移動 / Ctrl+↑" aria-label="上へ移動 / Ctrl+↑" data-tooltip="上へ移動 / Ctrl+↑">
+                      <span class="button-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                          <path d="M12 19V5"></path>
+                          <path d="M6.5 10.5L12 5l5.5 5.5"></path>
+                        </svg>
+                      </span>
+                    </button>
+                    <button id="moveDown" class="tool-button" type="button" title="下へ移動 / Ctrl+↓" aria-label="下へ移動 / Ctrl+↓" data-tooltip="下へ移動 / Ctrl+↓">
+                      <span class="button-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                          <path d="M12 5v14"></path>
+                          <path d="M6.5 13.5L12 19l5.5-5.5"></path>
+                        </svg>
+                      </span>
+                    </button>
+                  </div>
+                  <div class="tool-group" aria-label="階層変更">
+                    <button id="outdent" class="tool-button" type="button" title="階層を上げる / Shift+Tab" aria-label="階層を上げる / Shift+Tab" data-tooltip="階層を上げる / Shift+Tab">
+                      <span class="button-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                          <path d="M10 7l-5 5 5 5"></path>
+                          <path d="M5 12h14"></path>
+                          <path d="M14 6h5"></path>
+                          <path d="M14 18h5"></path>
+                        </svg>
+                      </span>
+                    </button>
+                    <button id="indent" class="tool-button" type="button" title="階層を下げる / Tab" aria-label="階層を下げる / Tab" data-tooltip="階層を下げる / Tab">
+                      <span class="button-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                          <path d="M14 7l5 5-5 5"></path>
+                          <path d="M5 12h14"></path>
+                          <path d="M5 6h5"></path>
+                          <path d="M5 18h5"></path>
+                        </svg>
+                      </span>
+                    </button>
+                  </div>
+                  <div class="tool-group danger-group" aria-label="削除">
+                    <button id="removeNode" class="tool-button danger" type="button" title="削除 / Ctrl+Backspace" aria-label="削除 / Ctrl+Backspace" data-tooltip="削除 / Ctrl+Backspace">
+                      <span class="button-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                          <path d="M6 7h12"></path>
+                          <path d="M9 7V5h6v2"></path>
+                          <path d="M9 10v8"></path>
+                          <path d="M15 10v8"></path>
+                          <path d="M7.5 7l1 13h7l1-13"></path>
+                        </svg>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="treeEditor" class="tree-editor"></div>
+            <div class="shortcut-hint">
+              Enter: 同階層に追加 / Ctrl/Cmd+Enter: 子を追加 / Tab: 階層変更 / Ctrl/Cmd+↑↓: 移動
+            </div>
+          </section>
+
+          <section class="output-pane" aria-labelledby="outputTitle">
+            <div class="pane-head">
+              <h2 id="outputTitle">コピー用</h2>
+              <div class="output-tools">
+                <div id="outputOptions" class="output-options">
+                  <select id="outputFormat" class="format-select" aria-label="出力形式">
+                    <option value="symbol">記号</option>
+                    <option value="space">スペース</option>
+                    <option value="tab">Tab</option>
+                  </select>
+                  <label class="toggle">
+                    <input id="showRoot" type="checkbox" checked>
+                    <span>ルートを表示</span>
+                  </label>
+                </div>
+                <div class="segmented" aria-label="モード">
+                  <button id="outputMode" class="segment active" type="button">出力</button>
+                  <button id="parseMode" class="segment" type="button">取り込み</button>
+                </div>
+              </div>
+            </div>
+            <div class="text-area-shell">
+              <div id="spaceGuide" class="space-guide" aria-hidden="true"></div>
+              <textarea id="treeOutput" class="tree-output" spellcheck="false" readonly></textarea>
+            </div>
+            <div id="parseActions" class="parse-actions" hidden>
+              <div class="text-tools" aria-label="テキスト編集">
+                <button id="textOutdent" class="tool-button" type="button" title="選択行のインデントを下げる" aria-label="選択行のインデントを下げる">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M10 7l-5 5"></path>
+                    <path d="M10 17l-5-5"></path>
+                    <path d="M5 12h14"></path>
+                    <path d="M14 6h5"></path>
+                    <path d="M14 18h5"></path>
+                  </svg>
+                </button>
+                <button id="textIndent" class="tool-button" type="button" title="選択行のインデントを上げる" aria-label="選択行のインデントを上げる">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 7l5 5"></path>
+                    <path d="M14 17l5-5"></path>
+                    <path d="M5 12h14"></path>
+                    <path d="M5 6h5"></path>
+                    <path d="M5 18h5"></path>
+                  </svg>
+                </button>
+                <button id="formatParseText" class="secondary-button compact" type="button">整形</button>
+              </div>
+              <div class="parse-submit">
+                <button id="loadFromUi" class="secondary-button compact" type="button">UI → テキスト</button>
+                <button id="applyParse" class="primary-button compact" type="button">テキスト → UIに反映</button>
+              </div>
+            </div>
+            <div id="copyStatus" class="copy-status" role="status" aria-live="polite"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
